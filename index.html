@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at bottom, #200020, #000);
+  font-family: 'Pacifico', cursive;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+#content {
+  position: absolute;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wave-text {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  font-size: 6vw;
+  color: pink;
+  padding: 0 6vw;
+  animation: floatWave 6s ease-in-out infinite;
+  opacity: 0;
+}
+
+.love-text {
+  font-size: 9vw;
+  color: hotpink;
+  text-shadow: 0 0 20px pink;
+}
+
+@keyframes floatWave {
+  0% { transform: translateY(40px); opacity: 0; }
+  50% { transform: translateY(-30px); opacity: 1; }
+  100% { transform: translateY(40px); opacity: 0.9; }
+}
+
+#startBtn {
+  position: absolute;
+  z-index: 3;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 16px 42px;
+  font-size: 22px;
+  border: none;
+  border-radius: 40px;
+  background: linear-gradient(135deg, pink, hotpink);
+  color: black;
+  cursor: pointer;
+  font-family: 'Pacifico', cursive;
+  box-shadow: 0 0 20px hotpink;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div id="content">
+  <div id="msg1" class="wave-text">
+    To my baby who isn't my bae yet, may you please make me the happiest man and make me be the man of your dreams. im asking you out btw you bum
+  </div>
+  <div id="msg2" class="wave-text love-text">
+    I love you
+  </div>
+</div>
+
+<button id="startBtn">Press Me ❤️</button>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let hearts = [];
+let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+
+class Heart {
+  constructor(x, y, size = 18, explode = false) {
+    this.x = x;
+    this.y = y;
+    this.size = size;
+    this.vx = (Math.random() - 0.5) * 4;
+    this.vy = Math.random() * -6 - 4;
+    this.life = explode ? 40 : 120;
+    this.explode = explode;
+    this.color = `hsl(${Math.random() * 360}, 100%, 65%)`;
+  }
+
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy += 0.08;
+    this.life--;
+
+    if (this.life === 0 && !this.explode) {
+      for (let i = 0; i < 8; i++) {
+        hearts.push(new Heart(this.x, this.y, 10, true));
+      }
+    }
+  }
+
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.scale(this.size / 20, this.size / 20);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-10, -10, -20, 5, 0, 20);
+    ctx.bezierCurveTo(20, 5, 10, -10, 0, 0);
+    ctx.fillStyle = this.color;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = this.color;
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  hearts.forEach((h, i) => {
+    h.update();
+    h.draw();
+    if (h.life <= 0) hearts.splice(i, 1);
+  });
+  requestAnimationFrame(animate);
+}
+
+document.getElementById("startBtn").onclick = () => {
+  document.getElementById("msg1").style.top = "15%";
+  document.getElementById("msg2").style.top = "55%";
+  document.getElementById("msg1").style.opacity = 1;
+  document.getElementById("msg2").style.opacity = 1;
+
+  setInterval(() => {
+    hearts.push(new Heart(mouse.x, mouse.y));
+  }, 200);
+
+  animate();
+};
+
+canvas.addEventListener("mousemove", e => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+canvas.addEventListener("touchmove", e => {
+  mouse.x = e.touches[0].clientX;
+  mouse.y = e.touches[0].clientY;
+});
+
+window.onresize = () => {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+};
+</script>
+
+</body>
+</html>
